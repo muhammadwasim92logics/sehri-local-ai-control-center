@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101117">
+    <title>Ollama Chat</title>
+    <link rel="stylesheet" href="/styles.css?v=control-center-1">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <a class="brand" href="/" aria-label="Ollama Chat home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M11 13.2h.01M21 13.2h.01M11.5 18c1.1 1.4 2.6 2.1 4.5 2.1s3.4-.7 4.5-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>ollama<span class="brand-light"> chat</span></span>
+          </a>
+          <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close menu" title="Close menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <button class="new-chat-button" id="newChat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New chat</span>
+          <span class="shortcut">Ctrl K</span>
+        </button>
+
+        <div class="history-heading">WORKSPACE</div>
+        <nav class="workspace-nav" aria-label="Workspace">
+          <button class="workspace-nav-item active" type="button" data-view="chat"><span>◉</span> Chat</button>
+          <button class="workspace-nav-item" type="button" data-view="dashboard"><span>⌂</span> Dashboard</button>
+          <button class="workspace-nav-item" type="button" data-view="projects"><span>▧</span> Projects</button>
+          <button class="workspace-nav-item" type="button" data-view="knowledge"><span>◇</span> Knowledge</button>
+          <button class="workspace-nav-item" type="button" data-view="agents"><span>✳</span> Agents & tools</button>
+          <button class="workspace-nav-item" type="button" data-view="arena"><span>⚖</span> Model arena</button>
+          <button class="workspace-nav-item" type="button" data-view="performance"><span>⌁</span> Performance</button>
+          <button class="workspace-nav-item" type="button" data-view="settings"><span>⚙</span> Settings</button>
+        </nav>
+
+        <div class="history-heading">YOUR CHATS</div>
+        <nav class="chat-list" id="chatList" aria-label="Chat history"></nav>
+
+        <div class="sidebar-bottom">
+          <div class="local-badge"><span class="status-dot"></span> Running locally</div>
+          <div class="privacy-note">Your conversations stay on this device.</div>
+        </div>
+      </aside>
+
+      <div class="sidebar-scrim" id="sidebarScrim"></div>
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="openSidebar" aria-label="Open menu" title="Open menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar-title">Ollama <span>Chat</span></div>
+          <div class="topbar-actions">
+            <button class="model-manager-trigger" id="openModelManager" type="button" aria-label="Open AI model manager">
+              <span class="active-provider" id="activeProvider">Ollama</span>
+              <span class="active-model-separator" aria-hidden="true">·</span>
+              <span class="active-model" id="activeModel">Loading model…</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+            </button>
+            <button class="icon-button theme-toggle" id="themeToggle" type="button" role="switch" aria-label="Light theme" aria-checked="false" title="Switch to light theme">
+              <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+              <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.6A8.5 8.5 0 0 1 8.4 3.6 8.5 8.5 0 1 0 20.4 15.6Z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="welcome-orb" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M24 5 41 14.5v19L24 43 7 33.5v-19L24 5Z" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M17 20h.01M31 20h.01M17.5 27c1.6 2 3.8 3 6.5 3s4.9-1 6.5-3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="eyebrow">YOUR LOCAL AI ASSISTANT</p>
+            <h1>What can I help<br>you with today?</h1>
+            <p class="welcome-copy">A little curiosity can go a long way. Ask anything to get started.</p>
+            <div class="suggestions">
+              <button class="suggestion" data-prompt="Explain a tricky concept in simple terms">
+                <span class="suggestion-icon violet">✳</span>
+                <span><strong>Explain something</strong><small>Make a tricky topic simple</small></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+              <button class="suggestion" data-prompt="Help me brainstorm some creative ideas">
+                <span class="suggestion-icon amber">✧</span>
+                <span><strong>Brainstorm ideas</strong><small>Find a fresh perspective</small></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+              <button class="suggestion" data-prompt="Write a friendly message for me">
+                <span class="suggestion-icon mint">✎</span>
+                <span><strong>Write something</strong><small>Get a first draft going</small></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+              <button class="suggestion" data-prompt="Give me a useful tip for today">
+                <span class="suggestion-icon rose">⌁</span>
+                <span><strong>Surprise me</strong><small>Learn something unexpected</small></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="messages" id="messages"></div>
+        </section>
+
+        <section class="control-center" id="controlCenter" hidden>
+          <div class="workspace-page" data-page="dashboard" hidden>
+            <p class="eyebrow">YOUR PRIVATE WORKSPACE</p>
+            <h1>Local AI control center</h1>
+            <p class="page-description">One calm place to manage local models, projects, and knowledge.</p>
+            <div class="privacy-banner"><span>🔒</span><div><strong>LOCAL ONLY</strong><small>Prompts, project memory, and knowledge stay on this computer. No cloud AI is connected.</small></div></div>
+            <div class="dashboard-stats" id="dashboardStats"></div>
+            <div class="dashboard-section"><div class="section-heading"><h2>AI providers</h2><button class="text-button" type="button" data-open-manager>Manage models</button></div><div class="provider-cards" id="dashboardProviders"></div></div>
+            <div class="dashboard-section"><div class="section-heading"><h2>Recent activity</h2><button class="text-button" type="button" data-view-link="agents">View all</button></div><div class="activity-list compact" id="dashboardActivity"></div></div>
+            <div class="dashboard-section"><div class="section-heading"><h2>System resources</h2><span class="subtle-text">Measured from this computer</span></div><div id="dashboardResources" class="resource-card"></div></div>
+          </div>
+
+          <div class="workspace-page" data-page="projects" hidden>
+            <p class="eyebrow">ORGANIZE YOUR WORK</p><h1>Projects</h1><p class="page-description">Keep project instructions, local documents, and useful memory together.</p>
+            <div class="workspace-grid">
+              <div class="workspace-card">
+                <h2>Create a project</h2>
+                <form id="projectForm" class="stack-form">
+                  <label>Project name<input id="projectName" maxlength="120" required placeholder="e.g. Product research"></label>
+                  <label>Description<textarea id="projectDescription" rows="2" maxlength="2000" placeholder="What are you working on?"></textarea></label>
+                  <label>Project instructions<textarea id="projectInstructions" rows="3" maxlength="8000" placeholder="Optional guidance for this project"></textarea></label>
+                  <button class="primary-button" type="submit">Create project</button>
+                </form>
+              </div>
+              <div class="workspace-card"><div class="section-heading"><h2>Your projects</h2><button class="text-button" id="refreshProjects" type="button">Refresh</button></div><div id="projectList" class="project-list"></div></div>
+            </div>
+            <div class="workspace-card project-detail" id="projectDetail" hidden>
+              <div class="section-heading"><div><p class="eyebrow">PROJECT MEMORY & SETTINGS</p><h2 id="projectDetailTitle">Selected project</h2></div><button class="danger-button" id="deleteProject" type="button">Delete project</button></div>
+              <div class="workspace-grid">
+                <label class="stack-form">Project description<textarea id="projectEditDescription" rows="2" maxlength="2000"></textarea></label>
+                <label class="stack-form">Project instructions<textarea id="projectEditInstructions" rows="3" maxlength="8000" placeholder="Optional guidance for this project"></textarea></label>
+              </div>
+              <div class="workspace-grid">
+                <label class="stack-form">Provider preference<select id="projectProvider"><option value="auto">Auto select</option><option value="ollama">Ollama</option><option value="lm_studio">LM Studio</option></select></label>
+                <label class="stack-form">Preferred model<input id="projectModel" maxlength="200" placeholder="Optional"></label>
+              </div>
+              <label class="stack-form memory-field">Project memory<textarea id="projectMemory" rows="5" maxlength="20000" placeholder="Save useful facts you want to carry across chats."></textarea></label>
+              <button class="primary-button" id="saveProjectSettings" type="button">Save project settings & memory</button>
+            </div>
+          </div>
+
+          <div class="workspace-page" data-page="knowledge" hidden>
+            <p class="eyebrow">PRIVATE DOCUMENTS</p><h1>Knowledge</h1><p class="page-description">Add project documents for local keyword-based retrieval with source filenames.</p>
+            <div class="knowledge-toolbar workspace-card">
+              <label>Project<select id="knowledgeProjectSelect"><option value="">Choose a project…</option></select></label>
+              <label class="upload-button">Add documents<input id="documentUpload" type="file" accept=".txt,.md,.csv,.html,.htm,.docx,.pdf" multiple></label>
+            </div>
+            <p class="provider-note">Supported: TXT, Markdown, CSV, HTML, DOCX and PDF (5 MB/file). Search uses local lexical matching; no documents are sent to a cloud.</p>
+            <div class="workspace-card"><div class="section-heading"><h2>Indexed files</h2><button class="text-button" id="refreshDocuments" type="button">Refresh</button></div><div id="documentList" class="document-list"></div></div>
+          </div>
+
+          <div class="workspace-page" data-page="agents" hidden>
+            <p class="eyebrow">VISIBLE, SAFE ACTIONS</p><h1>Agents & tools</h1><p class="page-description">Run explicitly requested local utilities. Arbitrary shell execution and external web search are disabled.</p>
+            <div class="workspace-grid">
+              <div class="workspace-card"><h2>Safe calculator</h2><form id="calculatorForm" class="stack-form"><label>Arithmetic expression<input id="calculatorExpression" maxlength="200" placeholder="(24 * 5) / 3" required></label><button class="primary-button" type="submit">Calculate</button></form><pre class="tool-result" id="calculatorResult" hidden></pre></div>
+              <div class="workspace-card"><h2>Project document search</h2><form id="searchForm" class="stack-form"><label>Project<select id="searchProjectSelect"><option value="">Choose a project…</option></select></label><label>Search query<input id="searchQuery" maxlength="1000" placeholder="Find relevant local notes" required></label><button class="secondary-button" type="submit">Search documents</button></form><div id="searchResults" class="activity-list"></div></div>
+              <div class="workspace-card"><h2>Read a project file</h2><form id="fileReadForm" class="stack-form"><label>Project<select id="readerProjectSelect"><option value="">Choose a project…</option></select></label><label>Indexed document<select id="readerDocumentSelect" disabled><option value="">Choose a document…</option></select></label><button class="secondary-button" type="submit">Read file text</button></form><pre class="tool-result" id="fileReaderResult" hidden></pre></div>
+            </div>
+            <div class="workspace-card"><div class="section-heading"><h2>What the agent did</h2><button class="text-button" id="refreshActivity" type="button">Refresh activity</button></div><div id="activityList" class="activity-list"></div></div>
+          </div>
+
+          <div class="workspace-page" data-page="arena" hidden>
+            <p class="eyebrow">COMPARE LOCAL OUTPUTS</p><h1>Model arena</h1><p class="page-description">Send one prompt to two available local models in sequence, then rate the responses.</p>
+            <div class="workspace-card"><label class="stack-form">Prompt<textarea id="arenaPrompt" rows="3" maxlength="10000" placeholder="Ask both models the same question…" required></textarea></label>
+              <div class="arena-selectors">
+                <label>Model A provider<select id="arenaProviderA"><option value="ollama">Ollama</option><option value="lm_studio">LM Studio</option></select></label><label>Model A<select id="arenaModelA"></select></label>
+                <label>Model B provider<select id="arenaProviderB"><option value="ollama">Ollama</option><option value="lm_studio">LM Studio</option></select></label><label>Model B<select id="arenaModelB"></select></label>
+              </div>
+              <button class="primary-button" id="runArena" type="button">Compare models</button>
+            </div>
+            <div id="arenaResults" class="arena-results"></div>
+          </div>
+
+          <div class="workspace-page" data-page="performance" hidden>
+            <p class="eyebrow">OBSERVED, NOT GUESSED</p><h1>Performance</h1><p class="page-description">Metrics come from requests recorded by this application. Token speed is not estimated.</p>
+            <div class="dashboard-stats" id="performanceStats"></div>
+            <div class="workspace-card"><div class="section-heading"><h2>Model usage</h2><button class="text-button" id="refreshMetrics" type="button">Refresh</button></div><div id="metricsList" class="metrics-list"></div></div>
+            <div class="workspace-card"><h2>Local resources</h2><p class="provider-note">RAM usage is measured. CPU/GPU utilization is not reported because this app does not collect a reliable platform-independent sample.</p><div id="performanceResources" class="resource-card"></div></div>
+            <div class="workspace-card"><h2>Model arena ratings</h2><div id="arenaHistory" class="activity-list"></div></div>
+          </div>
+
+          <div class="workspace-page" data-page="settings" hidden>
+            <p class="eyebrow">LOCAL BY DEFAULT</p><h1>Settings</h1><p class="page-description">Manage local providers and privacy. No cloud providers are configured.</p>
+            <div class="workspace-card settings-provider"><div><h2>AI providers & models</h2><p class="provider-note">Provider URLs are restricted to localhost. Models are never downloaded or deleted by this app.</p></div><button class="primary-button" type="button" data-open-manager>Open model manager</button></div>
+            <div class="workspace-card"><h2>Privacy</h2><div class="privacy-banner"><span>🔒</span><div><strong>LOCAL ONLY</strong><small>Ollama and LM Studio only. Documents, memory, and project data are stored locally.</small></div></div></div>
+          </div>
+        </section>
+
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm">
+            <div class="chat-context-bar">
+              <label>Mode<select id="chatMode"><option value="auto">Auto</option><option value="manual">Manual</option></select></label>
+              <label>Project<select id="chatProjectSelect"><option value="">No project</option></select></label>
+              <label class="toggle-label"><input id="knowledgeEnabled" type="checkbox" checked> Knowledge</label>
+              <span class="local-mode-label">🔒 Local</span>
+            </div>
+            <textarea id="messageInput" rows="1" placeholder="Message your AI…" aria-label="Message your AI" maxlength="20000"></textarea>
+            <div class="composer-bottom">
+              <div class="composer-hint"><span class="keyboard-key">↵</span> to send <span class="hint-divider">·</span> <span class="keyboard-key">Shift ↵</span> for new line</div>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Send message" title="Send message">
+                <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+                <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+              </button>
+            </div>
+          </form>
+          <p class="disclaimer">Ollama Chat can make mistakes. Check important information.</p>
+        </div>
+      </main>
+    </div>
+    <dialog class="model-manager" id="modelManager" aria-labelledby="modelManagerTitle">
+      <div class="model-manager-header">
+        <div>
+          <p class="eyebrow">LOCAL AI PROVIDERS</p>
+          <h2 id="modelManagerTitle">AI model manager</h2>
+          <p class="model-manager-intro">Choose a provider and switch models without restarting the app.</p>
+        </div>
+        <button class="icon-button model-manager-close" id="closeModelManager" type="button" aria-label="Close model manager" title="Close model manager">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="model-manager-body">
+        <label class="manager-field">
+          <span>AI provider</span>
+          <select id="providerSelect" aria-label="Select AI provider">
+            <option value="ollama">Ollama</option>
+            <option value="lm_studio">LM Studio</option>
+          </select>
+        </label>
+        <label class="manager-field">
+          <span>Available model</span>
+          <select id="modelSelect" aria-label="Select AI model" disabled>
+            <option value="">Loading models…</option>
+          </select>
+        </label>
+        <div class="connection-status" id="connectionStatus" role="status" aria-live="polite">
+          <span class="connection-dot"></span>
+          <span class="connection-status-copy">Checking local providers…</span>
+        </div>
+        <p class="model-details" id="modelDetails">Model metadata will appear here when available.</p>
+        <label class="manager-field">
+          <span>Local API base URL</span>
+          <input id="providerBaseUrl" type="url" autocomplete="url" spellcheck="false">
+        </label>
+        <p class="provider-note" id="providerNote">Only local model APIs are supported; provider URLs must point to this computer.</p>
+        <p class="provider-note lm-studio-note">LM Studio lists models currently available to its API server; this may not include every downloaded model.</p>
+        <div class="model-manager-actions">
+          <button class="secondary-button" id="refreshModels" type="button">Refresh models</button>
+          <button class="secondary-button" id="testConnection" type="button">Test connection</button>
+          <button class="primary-button" id="saveConfiguration" type="button">Save configuration</button>
+        </div>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/app.js?v=control-center-1" defer></script>
+  </body>
+</html>

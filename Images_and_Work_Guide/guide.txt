@@ -1,0 +1,86 @@
+SEHRI — LOCAL AI CONTROL CENTER
+Project overview and user guide
+
+ABOUT THE PROJECT
+Sehri is a local-first AI workspace built around a shared chatbot. It connects to locally running Ollama and LM Studio servers, lets a user select an available model, and adds project organization, private document retrieval, safe utilities, model comparisons, and basic performance reporting. The current web interface identifies itself as “Ollama Chat”; this guide uses “Sehri” as the project name requested for this handover.
+
+The application has three main parts:
+1. A Python HTTP server (cord1.py) serves the web interface and local JSON/streaming APIs.
+2. Provider adapters in ai_providers/ communicate with Ollama and LM Studio through their localhost APIs. Provider-independent routing and utility logic is in local_ai/.
+3. The web/ folder contains the HTML, CSS, and JavaScript interface. SQLite stores project, document, activity, model-request metric, and model-arena data in data/local_ai.sqlite3. Browser local storage keeps chat history and the theme choice.
+
+HOW IT WORKS
+Start the application from the project directory using the project virtual environment:
+    .\venv\Scripts\python.exe .\cord1.py
+Then open:
+    http://127.0.0.1:8000
+
+The server is bound to 127.0.0.1, so it is intended for use on this computer. The browser asks the app for provider status and available models. Ollama is queried at its local API (normally port 11434); LM Studio is queried through its OpenAI-compatible local API (normally port 1234). Only models the running provider server reports as available are listed. For LM Studio, this is not necessarily a complete inventory of every model downloaded to disk.
+
+Choose Auto mode to let the app select an available local model using the prompt category, provider availability, and any project preference. Choose Manual mode to use the provider and model selected in the model manager. Chat responses stream into the same interface. When project knowledge is enabled, matching local excerpts can be added to the chat context and source filenames are shown with the answer.
+
+MAIN FEATURES
+
+1. Shared local chat
+   - Chat with a model from either supported provider in the same conversation UI.
+   - Switch between Auto and Manual mode, providers, and available models without restarting the web app.
+   - Start, revisit, and remove browser-stored conversations.
+   - Display the active provider and model; receive streamed responses.
+   - Keep the existing sun/moon theme control, with the preference saved in the browser.
+
+2. Provider and model manager
+   - Select Ollama or LM Studio and inspect the models exposed by that server.
+   - Refresh the model list, test a connection, and save provider/model settings.
+   - See connection states such as Connected, Server not running, or No models available, alongside model metadata when the provider supplies it.
+   - The app does not download, delete, or automatically load models.
+
+3. Dashboard
+   - See provider connection status, project and knowledge-file counts, recent requests, recent activity, and measured system RAM.
+   - Open model management from the dashboard.
+
+4. Projects and persistent context
+   - Create, edit, and delete projects.
+   - Store a project description, instructions, preferred provider/model, and user-maintained memory.
+   - Select a project in chat so its instructions and memory can be included as context.
+   - Project data and documents are kept in the local SQLite database.
+
+5. Local knowledge library
+   - Add TXT, Markdown, CSV, HTML, DOCX, and PDF files to a project (up to 5 MB per file).
+   - The app extracts text locally and supports listing and removing indexed files.
+   - Search uses local lexical/keyword matching and returns excerpts with filenames; it is not vector-embedding search.
+   - Enable Knowledge in the chat composer to use matching project excerpts in an answer.
+
+6. Agents and safe tools
+   - Calculate arithmetic with a restricted expression parser; this does not execute Python or shell commands.
+   - Search indexed documents and read an explicitly selected project file.
+   - Tool actions are user-initiated from the interface and recorded in activity history.
+   - Arbitrary shell execution and external web search are disabled.
+
+7. Model arena
+   - Choose a provider and available model for Model A and Model B.
+   - Send the same prompt to both local models in sequence, view their responses and elapsed times, then rate A, B, or a tie.
+   - Saved comparisons and ratings appear in performance history.
+
+8. Performance and resources
+   - Show request counts, success/error counts, average latency, and model-level usage based on requests recorded by this app.
+   - Display measured system RAM usage.
+   - CPU and GPU utilization are not collected. Token throughput is not inferred from character counts.
+
+PRIVACY AND LIMITATIONS
+Provider API URLs are restricted to loopback addresses. The intended deployment is local-only; do not expose the server or provider APIs publicly. No cloud AI provider is configured. Local model output may still be inaccurate, so verify important information.
+
+Document retrieval is keyword-based rather than vector-based. Model discovery reflects what each provider API currently exposes. Resource reporting covers RAM only, and the app does not provide arbitrary command execution or external browsing.
+
+SCREENSHOT INDEX
+01-chat-workspace.png — Chat home, Auto/manual mode, project and knowledge controls.
+02-dashboard.png — Provider status, workspace counts, activity, and RAM.
+03-projects-and-memory.png — Project settings, preferred model, instructions, and memory.
+04-knowledge-library.png — A sample indexed project document.
+05-agents-and-safe-tools.png — Calculator output, local search results, and file-reader controls.
+06-model-arena.png — Provider/model comparison selectors.
+07-performance-and-resources.png — Recorded usage and measured resources.
+08-privacy-settings.png — Local-only settings and privacy notes.
+09-provider-model-manager.png — Provider/model selection and connection controls.
+10-dashboard-light-mode.png — Dashboard in the alternate light theme.
+
+The screenshots use a temporary “Sehri Feature Tour” project and sample note to demonstrate populated screens. That temporary project and its activity were removed from the application after capture; screenshots remain as illustrative examples.

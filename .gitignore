@@ -1,0 +1,32 @@
+# Python bytecode and caches
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+*.py[cod]
+*.pyo
+*.coverage
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Per-machine settings and local database
+config/ai_settings.json
+config/.ai_settings.*.tmp
+data/*.sqlite
+data/*.sqlite3
+data/*.sqlite3-*
+data/*.db
+data/*.db3
+data/*.db-*
+
+# Environment files and logs
+.env
+.env.*
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
