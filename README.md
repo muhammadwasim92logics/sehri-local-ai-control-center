@@ -130,9 +130,11 @@ requirements.txt          Python dependencies
 
 Runtime settings, SQLite files, Python environments, and caches are intentionally excluded from version control by [.gitignore](.gitignore).
 
-## Before publishing
+## Repository hygiene and license
 
-Review the staged files to ensure no local database, settings file, virtual environment, or private data is included. This repository does not yet include a `LICENSE`; choose a license before publishing if you want to grant others permission to reuse or modify the code.
+Local settings, SQLite files, Python environments, and caches are excluded from version control. Review future changes before pushing to ensure private data is not added.
+
+This repository does not yet include a `LICENSE`. Public visibility does not by itself grant permission to reuse, modify, or redistribute the code. Choose and add a license before inviting others to reuse or contribute to the project.
 
 ## Suggested GitHub metadata
 
